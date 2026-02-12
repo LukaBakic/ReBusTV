@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ReBus TV – Configurator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: #e9eef3;
+            --bg-elevated: #ffffff;
+            --text: #111111;
+            --muted: #555555;
+            --accent: #0077ff;
+            --accent-soft: #00c3ff;
+            --header-bg: linear-gradient(135deg, #0d0d0d, #1a1a1a);
+            --hero-bg: linear-gradient(135deg, #00c3ff, #0077ff);
+            --shadow-soft: 0 6px 20px rgba(0,0,0,0.15);
+            --shadow-strong: 0 10px 28px rgba(0,0,0,0.25);
+            --card-radius: 14px;
+        }
+
+        body.dark {
+            --bg: #05070b;
+            --bg-elevated: #10131a;
+            --text: #f5f7fb;
+            --muted: #a0a7b8;
+            --accent: #4da3ff;
+            --accent-soft: #7fd2ff;
+            --header-bg: linear-gradient(135deg, #050608, #10131a);
+            --hero-bg: radial-gradient(circle at top, #1b4bff, #05070b);
+            --shadow-soft: 0 6px 20px rgba(0,0,0,0.6);
+            --shadow-strong: 0 10px 28px rgba(0,0,0,0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--header-bg);
+            color: white;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: radial-gradient(circle at 30% 20%, #00c3ff, #0077ff);
+            box-shadow: 0 0 18px rgba(0,195,255,0.7);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-text span:first-child {
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            font-size: 15px;
+        }
+
+        .brand-text span:last-child {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #b0b0b0;
+        }
+
+        nav a {
+            color: #d9d9d9;
+            margin: 0 12px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: var(--accent-soft);
+        }
+
+        .theme-toggle {
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            background: rgba(0,0,0,0.3);
+            color: #f5f5f5;
+        }
+
+        .theme-toggle span {
+            font-size: 16px;
+        }
+
+        .hero {
+            background: var(--hero-bg);
+            color: white;
+            padding: 60px 20px 70px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            max-width: 600px;
+            margin: 0 auto 18px;
+            opacity: 0.9;
+        }
+
+        .hero-tagline {
+            font-size: 12px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .hero-badges {
+            margin-top: 18px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11px;
+            border: 1px solid rgba(255,255,255,0.4);
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: -40px auto 40px;
+            padding: 0 16px 40px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-elevated);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-soft);
+            padding: 22px 20px 24px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .panel-subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 18px;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .field small {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        select, input[type="checkbox"] {
+            accent-color: var(--accent);
+        }
+
+        select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #c5ccd8;
+            background: #f7f9fc;
+            font-size: 13px;
+            outline: none;
+        }
+
+        body.dark select {
+            background: #151925;
+            border-color: #2a3142;
+            color: var(--text);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .checkbox-row span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(120,130,150,0.5);
+        }
+
+        .price-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .price-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .price-note {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .primary-btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 11px 0;
+            border-radius: 999px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,119,255,0.4);
+            transition: 0.18s;
+        }
+
+        .primary-btn:hover {
+            background: var(--accent-soft);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0,195,255,0.5);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .summary-chip {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(0,119,255,0.08);
+            color: var(--accent);
+            border: 1px solid rgba(0,119,255,0.3);
+        }
+
+        .summary-line {
+            font-size: 13px;
+            margin: 4px 0;
+        }
+
+        .summary-line span {
+            color: var(--muted);
+        }
+
+        .summary-highlight {
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(0,119,255,0.06);
+            font-size: 12px;
+        }
+
+        .summary-highlight strong {
+            color: var(--accent);
+        }
+
+        .models-section {
+            margin-top: 26px;
+        }
+
+        .models-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .model-card {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            box-shadow: var(--shadow-soft);
+            padding: 14px 14px 16px;
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .model-header h3 {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .model-type {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(0,0,0,0.06);
+        }
+
+        body.dark .model-type {
+            background: rgba(255,255,255,0.06);
+        }
+
+        .model-specs {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .model-price {
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        footer {
+            background: #050608;
+            color: #9a9fb0;
+            text-align: center;
+            padding: 16px;
+            font-size: 11px;
+        }
+
+        footer span {
+            color: #d0d4e0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo"></div>
+        <div class="brand-text">
+            <span>REBUS TV</span>
+            <span>QLED • OLED • CONFIG LAB</span>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#config">Configurator</a>
+        <a href="#models">Models</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle">
+        <span id="themeIcon">🌙</span>
+        <div id="themeLabel">Dark mode</div>
+    </button>
+</header>
+
+<section class="hero">
+    <div class="hero-tagline">PREMIUM DISPLAY STUDIO</div>
+    <h1>Build Your ReBus TV</h1>
+    <p>QLED and OLED displays tuned above the usual brands. Configure your size, panel, and extras in seconds.</p>
+    <div class="hero-badges">
+        <div class="badge">QLED & OLED Only</div>
+        <div class="badge">Prices above Samsung tier</div>
+        <div class="badge">Cinema & Gaming Ready</div>
+    </div>
+</section>
+
+<main>
+    <div class="layout" id="config">
+        <section class="panel">
+            <h2>TV Configurator</h2>
+            <div class="panel-subtitle">Choose your panel, size, series, and extras. Pricing updates live.</div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="panelType">Panel Type</label>
+                    <small>QLED for brightness, OLED for perfect blacks.</small>
+                    <select id="panelType">
+                        <option value="qled">QLED</option>
+                        <option value="oled">OLED</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="size">Screen Size</label>
+                    <small>Larger sizes scale price significantly.</small>
+                    <select id="size">
+                        <option value="55">55"</option>
+                        <option value="65" selected>65"</option>
+                        <option value="75">75"</option>
+                        <option value="77">77"</option>
+                        <option value="83">83"</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="series">Series</label>
+                    <small>Higher series = more premium.</small>
+                    <select id="series">
+                        <option value="x95">ReBus QLED X95 / OLED Z9</option>
+                        <option value="ultra">ReBus Ultra QX120 / Infinity ZX200</option>
+                        <option value="master">ReBus Master Pro Studio</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Extras</label>
+                    <small>Optional upgrades for cinema or gaming.</small>
+                    <div class="checkbox-group">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="extraSound">
+                            <div>
+                                Dolby Atmos Soundbar (+$399)
+                                <br><span>Cinema-grade audio tuned for your panel.</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="extraWarranty">
+                            <div>
+                                5-Year Premium Warranty (+$299)
+                                <br><span>Extended coverage for panel and electronics.</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="extraGaming">
+                            <div>
+                                Gaming Pack 144Hz (+$249)
+                                <br><span>VRR, low latency, and 144Hz support.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="price-row">
+                <div>
+                    <div class="price-label">Estimated ReBus Price</div>
+                    <div class="price-note">Slightly above comparable Samsung tier.</div>
+                </div>
+                <div class="price-value" id="priceDisplay">$0</div>
+            </div>
+
+            <button class="primary-btn" id="lockConfig">Lock in this configuration</button>
+        </section>
+
+        <section class="panel">
+            <div class="summary-header">
+                <h2>Configuration Summary</h2>
+                <div class="summary-chip" id="summaryChip">Not locked</div>
+            </div>
+            <div class="panel-subtitle">Your current build, updated live as you tweak options.</div>
+
+            <div class="summary-line"><span>Panel:</span> <strong id="summaryPanel">–</strong></div>
+            <div class="summary-line"><span>Size:</span> <strong id="summarySize">–</strong></div>
+            <div class="summary-line"><span>Series:</span> <strong id="summarySeries">–</strong></div>
+            <div class="summary-line"><span>Extras:</span> <strong id="summaryExtras">None</strong></div>
+            <div class="summary-line"><span>Estimated Price:</span> <strong id="summaryPrice">$0</strong></div>
+
+            <div class="summary-highlight" id="summaryHighlight">
+                Start configuring to see how ReBus QLED and OLED scale above standard Samsung pricing.
+            </div>
+        </section>
+    </div>
+
+    <section class="models-section" id="models">
+        <div class="models-title">ReBus QLED & OLED Lineup</div>
+        <div class="model-grid">
+            <div class="model-card">
+                <div class="model-header">
+                    <h3>ReBus QLED X95</h3>
+                    <div class="model-type">QLED</div>
+                </div>
+                <div class="model-specs">
+                    Flagship brightness, quantum color, tuned for living rooms with ambient light.
+                </div>
+                <div class="model-price">
+                    65" – $2,199 • 75" – $2,799 • 85" – $3,499
+                </div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <h3>ReBus QLED Ultra QX120</h3>
+                    <div class="model-type">QLED</div>
+                </div>
+                <div class="model-specs">
+                    Ultra contrast, advanced dimming, and calibrated for HDR movies and sports.
+                </div>
+                <div class="model-price">
+                    65" – $2,499 • 75" – $3,099 • 85" – $3,899
+                </div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <h3>ReBus OLED Z9</h3>
+                    <div class="model-type">OLED</div>
+                </div>
+                <div class="model-specs">
+                    Perfect blacks, infinite contrast, ideal for cinema rooms and night viewing.
+                </div>
+                <div class="model-price">
+                    55" – $2,799 • 65" – $3,299 • 77" – $4,199
+                </div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <h3>ReBus OLED Infinity ZX200</h3>
+                    <div class="model-type">OLED</div>
+                </div>
+                <div class="model-specs">
+                    Ultra-premium OLED with boosted brightness and studio-grade color accuracy.
+                </div>
+                <div class="model-price">
+                    65" – $3,499 • 77" – $4,499 • 83" – $5,299
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="models-section" id="contact">
+        <div class="models-title">Contact & Ordering</div>
+        <div class="model-grid">
+            <div class="model-card">
+                <div class="model-header">
+                    <h3>ReBus Concierge</h3>
+                </div>
+                <div class="model-specs">
+                    For final pricing, installation, and calibration, reach out to the ReBus team.
+                </div>
+                <div class="model-price">
+                    Email: support@rebustv.com<br>
+                    Phone: 800‑555‑REBUS
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <span>ReBus TV Config Lab</span> • QLED & OLED only • Designed to sit just above Samsung pricing tiers.
+</footer>
+
+<script>
+    const panelType = document.getElementById('panelType');
+    const size = document.getElementById('size');
+    const series = document.getElementById('series');
+    const extraSound = document.getElementById('extraSound');
+    const extraWarranty = document.getElementById('extraWarranty');
+    const extraGaming = document.getElementById('extraGaming');
+
+    const priceDisplay = document.getElementById('priceDisplay');
+
+    const summaryPanel = document.getElementById('summaryPanel');
+    const summarySize = document.getElementById('summarySize');
+    const summarySeries = document.getElementById('summarySeries');
+    const summaryExtras = document.getElementById('summaryExtras');
+    const summaryPrice = document.getElementById('summaryPrice');
+    const summaryHighlight = document.getElementById('summaryHighlight');
+    const summaryChip = document.getElementById('summaryChip');
+
+    const lockConfigBtn = document.getElementById('lockConfig');
+
+    function basePrice(panel, sizeVal, seriesVal) {
+        let base = 0;
+
+        if (panel === 'qled') {
+            if (sizeVal === 55) base = 1900;
+            if (sizeVal === 65) base = 2200;
+            if (sizeVal === 75) base = 2600;
+            if (sizeVal === 77) base = 2800;
+            if (sizeVal === 83) base = 3200;
+        } else {
+            if (sizeVal === 55) base = 2600;
+            if (sizeVal === 65) base = 3000;
+            if (sizeVal === 75) base = 3400;
+            if (sizeVal === 77) base = 3600;
+            if (sizeVal === 83) base = 4200;
+        }
+
+        if (seriesVal === 'ultra') base += 400;
+        if (seriesVal === 'master') base += 900;
+
+        base = Math.round(base / 50) * 50;
+        return base;
+    }
+
+    function updatePrice() {
+        const p = panelType.value;
+        const s = parseInt(size.value, 10);
+        const ser = series.value;
+
+        let price = basePrice(p, s, ser);
+
+        let extras = [];
+        if (extraSound.checked) {
+            price += 399;
+            extras.push('Dolby Atmos Soundbar');
+        }
+        if (extraWarranty.checked) {
+            price += 299;
+            extras.push('5-Year Premium Warranty');
+        }
+        if (extraGaming.checked) {
+            price += 249;
+            extras.push('Gaming Pack 144Hz');
+        }
+
+        priceDisplay.textContent = '$' + price.toLocaleString();
+        summaryPrice.textContent = '$' + price.toLocaleString();
+
+        summaryPanel.textContent = p === 'qled' ? 'QLED' : 'OLED';
+        summarySize.textContent = s + '"';
+
+        let seriesLabel = 'X95 / Z9';
+        if (ser === 'ultra') seriesLabel = 'Ultra QX120 / Infinity ZX200';
+        if (ser === 'master') seriesLabel = 'Master Pro Studio';
+
+        summarySeries.textContent = seriesLabel;
+        summaryExtras.textContent = extras.length ? extras.join(', ') : 'None';
+
+        summaryHighlight.innerHTML =
+            'This configuration positions your ReBus ' +
+            (p === 'qled' ? 'QLED' : 'OLED') +
+            ' slightly above a comparable Samsung model, with a focus on ' +
+            (extraGaming.checked ? 'gaming performance and motion handling.' :
+             extraSound.checked ? 'cinema audio and immersive sound.' :
+             extraWarranty.checked ? 'long-term reliability and coverage.' :
+             'panel quality and overall image performance.');
+
+        summaryChip.textContent = 'Live estimate';
+    }
+
+    panelType.addEventListener('change', updatePrice);
+    size.addEventListener('change', updatePrice);
+    series.addEventListener('change', updatePrice);
+    extraSound.addEventListener('change', updatePrice);
+    extraWarranty.addEventListener('change', updatePrice);
+    extraGaming.addEventListener('change', updatePrice);
+
+    lockConfigBtn.addEventListener('click', () => {
+        summaryChip.textContent = 'Locked';
+        summaryChip.style.background = 'rgba(0,200,120,0.08)';
+        summaryChip.style.color = '#00c878';
+        summaryChip.style.borderColor = 'rgba(0,200,120,0.4)';
+        summaryHighlight.innerHTML += ' <br><br><strong>Configuration locked</strong> as your current ReBus TV build.';
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(mode) {
+        if (mode === 'dark') {
+            document.body.classList.add('dark');
+            themeIcon.textContent = '☀️';
+            themeLabel.textContent = 'Light mode';
+        } else {
+            document.body.classList.remove('dark');
+            themeIcon.textContent = '🌙';
+            themeLabel.textContent = 'Dark mode';
+        }
+    }
+
+    const savedTheme = localStorage.getItem('rebusTheme') || 'light';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('dark');
+        const newMode = isDark ? 'light' : 'dark';
+        applyTheme(newMode);
+        localStorage.setItem('rebusTheme', newMode);
+    });
+
+    updatePrice();
+</script>
+
+</body>
+</html>
